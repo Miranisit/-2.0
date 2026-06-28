@@ -1,0 +1,2442 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>ХЭППИ БИРТХДЭЙ</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐱%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&family=Inter:wght@700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg-deep: #0a1424;
+        --bg-mid: #101e34;
+        --star: #e8c77a;
+        --text-main: #eef1f8;
+        --text-soft: #93a3c4;
+        --periwinkle: #7c93d8;
+        --lilac: #c9a8e0;
+        --cat-fur: #56698f;
+        --cat-fur-dark: #3c4c6c;
+        --cat-fur-light: #7184ad;
+        --cat-belly: #ead9c2;
+        --cat-blush: #e7a0b4;
+        --font-display: "Fredoka", sans-serif;
+        --font-body: "Quicksand", sans-serif;
+        --cat-size: clamp(58px, 9vw, 88px);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        color: var(--text-main);
+        font-family: var(--font-body);
+      }
+      .scene-layer {
+        position: fixed;
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 1.2s ease;
+      }
+      .scene-layer.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      /* ===== ЭТАП 1: КОТИК ===== */
+      #sceneCat {
+        background: radial-gradient(
+          ellipse at 50% -10%,
+          var(--bg-mid),
+          var(--bg-deep) 70%
+        );
+      }
+      .sky {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .star-dot {
+        position: absolute;
+        background: var(--star);
+        border-radius: 50%;
+        opacity: 0.2;
+        animation: twinkle 4s ease-in-out infinite;
+      }
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.15;
+          transform: scale(0.8);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.2);
+        }
+      }
+      .intro-ui {
+        position: absolute;
+        top: 7%;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+        width: 90%;
+        transition: opacity 0.6s ease;
+        z-index: 2;
+      }
+      .hint {
+        font-family: var(--font-display);
+        font-weight: 500;
+        font-size: clamp(0.95rem, 2.6vw, 1.2rem);
+        color: var(--text-soft);
+        margin: 0 0 14px;
+      }
+      .progress-wrap {
+        width: clamp(200px, 50vw, 360px);
+        height: 4px;
+        margin: 0 auto;
+        background: rgba(124, 147, 216, 0.15);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--periwinkle), var(--lilac));
+        border-radius: 999px;
+      }
+      .cat {
+        position: absolute;
+        width: var(--cat-size);
+        height: var(--cat-size);
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        transition:
+          left 0.55s cubic-bezier(0.4, 1.4, 0.4, 1),
+          top 0.55s cubic-bezier(0.4, 1.4, 0.4, 1);
+      }
+      .cat::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -8%;
+        width: 60%;
+        height: 12%;
+        background: rgba(0, 0, 0, 0.4);
+        border-radius: 50%;
+        filter: blur(2px);
+        transform: translateX(-50%);
+      }
+      .cat.jump {
+        animation: hop 0.55s ease-out;
+      }
+      .cat.jump::after {
+        animation: shadowPulse 0.55s ease-out;
+      }
+      @keyframes hop {
+        0% {
+          transform: translate(-50%, -50%) scale(1, 1);
+        }
+        35% {
+          transform: translate(-50%, -62%) scale(0.88, 1.18);
+        }
+        60% {
+          transform: translate(-50%, -40%) scale(1.14, 0.84);
+        }
+        82% {
+          transform: translate(-50%, -52%) scale(0.97, 1.04);
+        }
+        100% {
+          transform: translate(-50%, -50%) scale(1, 1);
+        }
+      }
+      @keyframes shadowPulse {
+        0% {
+          transform: translateX(-50%) scale(1);
+          opacity: 0.4;
+        }
+        35% {
+          transform: translateX(-50%) scale(0.55);
+          opacity: 0.15;
+        }
+        100% {
+          transform: translateX(-50%) scale(1);
+          opacity: 0.4;
+        }
+      }
+      .cat .body {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        width: 82%;
+        height: 56%;
+        background: linear-gradient(
+          180deg,
+          var(--cat-fur-light),
+          var(--cat-fur)
+        );
+        border-radius: 50% 50% 45% 45%;
+        transform: translateX(-50%);
+      }
+      .cat .belly {
+        position: absolute;
+        left: 50%;
+        bottom: 2%;
+        width: 46%;
+        height: 40%;
+        background: var(--cat-belly);
+        border-radius: 50%;
+        transform: translateX(-50%);
+        opacity: 0.9;
+      }
+      .cat .head {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        width: 66%;
+        height: 62%;
+        background: linear-gradient(
+          180deg,
+          var(--cat-fur-light),
+          var(--cat-fur)
+        );
+        border-radius: 50%;
+        transform: translateX(-50%);
+      }
+      .cat .ear {
+        position: absolute;
+        top: -22%;
+        width: 0;
+        height: 0;
+        border-left: 9px solid transparent;
+        border-right: 9px solid transparent;
+        border-bottom: 16px solid var(--cat-fur);
+        transition: transform 0.4s ease;
+      }
+      .cat .ear.l {
+        left: 6%;
+        transform: rotate(-18deg);
+      }
+      .cat .ear.r {
+        right: 6%;
+        transform: rotate(18deg);
+      }
+      .cat .ear::after {
+        content: "";
+        position: absolute;
+        top: 5px;
+        left: -5px;
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-bottom: 9px solid var(--cat-blush);
+        opacity: 0.8;
+      }
+      .cat .eye {
+        position: absolute;
+        top: 42%;
+        width: 14%;
+        height: 16%;
+        background: var(--bg-deep);
+        border-radius: 50%;
+        transition:
+          transform 0.12s ease,
+          height 0.3s ease,
+          border-radius 0.3s ease;
+      }
+      .cat .eye.l {
+        left: 24%;
+      }
+      .cat .eye.r {
+        right: 24%;
+      }
+      .cat.blink .eye {
+        transform: scaleY(0.12);
+      }
+      .cat .cheek {
+        position: absolute;
+        top: 58%;
+        width: 16%;
+        height: 10%;
+        background: var(--cat-blush);
+        border-radius: 50%;
+        opacity: 0.55;
+      }
+      .cat .cheek.l {
+        left: 10%;
+      }
+      .cat .cheek.r {
+        right: 10%;
+      }
+      .cat .nose {
+        position: absolute;
+        top: 52%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 5px solid var(--cat-blush);
+        transform: translateX(-50%);
+      }
+      .cat .tail {
+        position: absolute;
+        right: -6%;
+        bottom: 6%;
+        width: 14%;
+        height: 48%;
+        background: var(--cat-fur);
+        border-radius: 50px;
+        transform-origin: bottom center;
+        animation: wag 1.6s ease-in-out infinite;
+      }
+      @keyframes wag {
+        0%,
+        100% {
+          transform: rotate(10deg);
+        }
+        50% {
+          transform: rotate(-8deg);
+        }
+      }
+      .cat .paw {
+        position: absolute;
+        bottom: -2%;
+        width: 18%;
+        height: 14%;
+        background: var(--cat-fur-light);
+        border-radius: 50%;
+      }
+      .cat .paw.l {
+        left: 14%;
+      }
+      .cat .paw.r {
+        right: 14%;
+      }
+      .cat .zzz {
+        position: absolute;
+        top: -12px;
+        right: -10px;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--text-soft);
+        opacity: 0;
+      }
+      .cat.sleeping {
+        transition:
+          left 0.9s ease,
+          top 0.9s ease;
+      }
+      .cat.sleeping .ear.l {
+        transform: rotate(-32deg);
+      }
+      .cat.sleeping .ear.r {
+        transform: rotate(32deg);
+      }
+      .cat.sleeping .eye {
+        height: 8%;
+        top: 46%;
+        border-radius: 0 0 60% 60%/0 0 100% 100%;
+        background: var(--cat-fur-dark);
+      }
+      .cat.sleeping .tail {
+        animation: none;
+        transform: rotate(40deg) scale(0.85);
+      }
+      .cat.sleeping .body {
+        transform: translateX(-50%) scale(1.04, 0.82);
+      }
+      .cat.sleeping .zzz {
+        animation: zzzFloat 2.6s ease-in-out infinite;
+      }
+      @keyframes zzzFloat {
+        0% {
+          opacity: 0;
+          transform: translateY(0) scale(0.8);
+        }
+        18% {
+          opacity: 1;
+        }
+        85% {
+          opacity: 0;
+          transform: translateY(-20px) scale(1.15);
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      .card {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        opacity: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          circle at 50% 40%,
+          rgba(16, 30, 52, 0.35),
+          rgba(10, 20, 36, 0.88)
+        );
+        transition: opacity 1s ease;
+        z-index: 3;
+      }
+      .card.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .card-inner {
+        max-width: 460px;
+        width: 100%;
+        text-align: center;
+        background: rgba(16, 30, 52, 0.55);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(124, 147, 216, 0.25);
+        border-radius: 24px;
+        padding: clamp(28px, 6vw, 44px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+        transform: translateY(14px);
+        transition: transform 1s ease;
+      }
+      .card.show .card-inner {
+        transform: translateY(0);
+      }
+      .card h1 {
+        font-family: var(--font-display);
+        font-size: clamp(1.5rem, 5vw, 2.3rem);
+        margin: 0 0 12px;
+      }
+      .card p {
+        color: var(--text-soft);
+        margin: 0;
+        line-height: 1.6;
+      }
+      /* ===== ЭТАП 2: ЧАСТИЦЫ ===== */
+      #sceneParticles {
+        background: #000;
+      }
+      #particlesContainer {
+        position: fixed;
+        inset: 0;
+      }
+      /* ===== ЭТАП 3: КВЕСТ ===== */
+      #sceneQuest {
+        background: #252432;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .quest-wrap {
+        position: relative;
+        width: min(92vw, 420px);
+        height: min(70vh, 520px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .folder-card {
+        width: 200px;
+        height: 150px;
+        perspective: 1200px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .folder-toggle {
+        display: none;
+      }
+      .hint-wrapper {
+        position: absolute;
+        top: -40px;
+        right: -50px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        transition:
+          opacity 0.3s ease,
+          transform 0.3s ease;
+        pointer-events: none;
+        z-index: 100;
+        animation: floatHint 2.5s ease-in-out infinite;
+      }
+      .hint-text {
+        font-family: "Inter", sans-serif;
+        color: #60a5fa;
+        font-size: 10px;
+        font-weight: 900;
+        text-decoration: underline;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+        position: relative;
+        right: -25px;
+        top: 10px;
+        transform: rotate(45deg);
+      }
+      .hint-arrow {
+        height: 35px;
+        width: 35px;
+      }
+      @keyframes floatHint {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(6px);
+        }
+      }
+      .folder-toggle:checked ~ .hint-wrapper {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      .folder-container {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        backface-visibility: hidden;
+      }
+      .folder-toggle:checked ~ .folder-container {
+        transform: rotateX(10deg) rotateY(-5deg);
+      }
+      .folder-back {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 88px;
+        background: linear-gradient(180deg, #4a4868, #35334a);
+        border-radius: 10px 10px 6px 6px;
+        filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
+      }
+      .folder-back::before {
+        content: "";
+        position: absolute;
+        top: -14px;
+        left: 0;
+        width: 55%;
+        height: 18px;
+        background: #4a4868;
+        border-radius: 8px 8px 0 0;
+      }
+      .folder-front-wrapper {
+        position: absolute;
+        bottom: -7px;
+        width: 100%;
+        z-index: 90;
+        transform-origin: bottom;
+        transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border-radius: 12px;
+      }
+      .folder-front {
+        height: 78px;
+        background: linear-gradient(180deg, #6b6890, #524f72);
+        border-radius: 8px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      }
+      .folder-label {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        width: 30px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.5);
+        border-radius: 10px;
+      }
+      .folder-toggle:checked ~ .folder-container .folder-front-wrapper {
+        transform: rotateX(-50deg);
+      }
+      .counter {
+        position: absolute;
+        top: -95px;
+        right: -75px;
+        background-color: #a18cd1;
+        padding: 4px 8px;
+        border-radius: 50px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow:
+          0 10px 20px rgba(0, 0, 0, 0.3),
+          inset 0 1px 1px rgba(255, 255, 255, 0.2);
+        transform: scale(0) translateY(20px);
+        opacity: 0;
+        transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        z-index: 100;
+      }
+      .folder-toggle:checked ~ .folder-container .counter {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+        transition-delay: 0.2s;
+      }
+      .status-dot {
+        width: 6px;
+        height: 6px;
+        background: #34d399;
+        border-radius: 50%;
+        box-shadow: 0 0 10px #34d399;
+      }
+      .counter-label {
+        font-family: "Inter", sans-serif;
+        font-size: 8px;
+        font-weight: 800;
+        color: #000;
+      }
+      .counter-number {
+        font-family: "Inter", sans-serif;
+        font-size: 12px;
+        font-weight: 900;
+        color: #fff;
+      }
+      .file {
+        position: absolute;
+        bottom: 5px;
+        left: 10%;
+        width: 80%;
+        height: 85px;
+        border-radius: 6px;
+        overflow: hidden;
+        box-shadow:
+          inset 0 1px 1px rgba(255, 255, 255, 0.3),
+          0 4px 12px rgba(0, 0, 0, 0.3);
+        transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        z-index: 0;
+        border: none;
+        cursor: pointer;
+        text-align: left;
+      }
+      .file.done::after {
+        content: "✓";
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        font-size: 14px;
+        font-weight: 900;
+        color: #fff;
+        background: rgba(0, 0, 0, 0.35);
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .file-1 {
+        background: #ff5f6d;
+        z-index: 25;
+        transition-delay: 0.15s;
+      }
+      .file-2 {
+        background: #ffc371;
+        z-index: 24;
+        transition-delay: 0.1s;
+      }
+      .file-3 {
+        background: #4facfe;
+        z-index: 23;
+        transition-delay: 0.05s;
+      }
+      .file-4 {
+        background: #00f2fe;
+        z-index: 22;
+        transition-delay: 0.02s;
+      }
+      .file-5 {
+        background: #a18cd1;
+        z-index: 21;
+        transition-delay: 0s;
+      }
+      .file.active {
+        box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25);
+        transform: scale(1.02);
+      }
+      .file.disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .file.hidden {
+        display: none;
+      }
+      .shine {
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.4),
+          transparent
+        );
+        transform: skewX(-20deg);
+        transition: none;
+        pointer-events: none;
+      }
+      .folder-toggle:checked ~ .folder-container .shine {
+        left: 150%;
+        transition: left 0.8s ease-in-out;
+        transition-delay: 0.3s;
+      }
+      .file-text {
+        font-family: "Inter", sans-serif;
+        font-size: 9px;
+        color: #fff;
+        padding: 12px;
+        font-weight: 800;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+        transform: translateY(5px);
+        transition: all 0.3s ease 0.4s;
+        pointer-events: none;
+      }
+      .folder-toggle:checked ~ .folder-container .file-text {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .folder-toggle:checked ~ .folder-container .file-1 {
+        transform: translateY(-70px) rotate(-10deg) translateX(-15px)
+          translateZ(20px);
+      }
+      .folder-toggle:checked ~ .folder-container .file-2 {
+        transform: translateY(-55px) rotate(8deg) translateX(18px)
+          translateZ(10px);
+      }
+      .folder-toggle:checked ~ .folder-container .file-3 {
+        transform: translateY(-40px) rotate(-15deg) translateX(-8px);
+      }
+      .folder-toggle:checked ~ .folder-container .file-4 {
+        transform: translateY(-25px) rotate(12deg) translateX(12px);
+      }
+      .folder-toggle:checked ~ .folder-container .file-5 {
+        transform: translateY(-10px) rotate(-5deg);
+      }
+      .file-tag {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        color: rgba(255, 255, 255, 0.9);
+        font-family: "Inter", sans-serif;
+        font-size: 7px;
+        font-weight: 700;
+        padding: 3px 6px;
+        border-radius: 4px;
+        opacity: 0;
+        transform: translateX(10px);
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        pointer-events: none;
+      }
+      .folder-toggle:checked ~ .folder-container .file-tag {
+        opacity: 1;
+        transform: translateX(0);
+      }
+      .folder-search {
+        position: absolute;
+        top: -40px;
+        left: 10%;
+        width: 30px;
+        height: 25px;
+        background-color: #60a5fa;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        padding: 0 8px;
+        transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        opacity: 0;
+        z-index: 100;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        pointer-events: none;
+      }
+      .folder-toggle:checked ~ .folder-container .folder-search {
+        opacity: 1;
+        top: -80px;
+        width: 80%;
+      }
+      .quiz-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(6px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+      }
+      .quiz-modal.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .quiz-card {
+        width: min(92vw, 520px);
+        max-height: 90vh;
+        overflow-y: auto;
+        background: #2f2d3f;
+        border: 1px solid rgba(96, 165, 250, 0.25);
+        border-radius: 16px;
+        padding: 24px 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        transform: translateY(16px) scale(0.97);
+        transition: transform 0.35s ease;
+      }
+      .quiz-modal.show .quiz-card {
+        transform: translateY(0) scale(1);
+      }
+      .quiz-num {
+        font-family: "Inter", sans-serif;
+        font-size: 11px;
+        font-weight: 800;
+        color: #60a5fa;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .quiz-question {
+        font-family: "Inter", sans-serif;
+        font-size: clamp(0.95rem, 2.8vw, 1.1rem);
+        font-weight: 800;
+        color: #fff;
+        line-height: 1.5;
+        margin-bottom: 18px;
+      }
+      .quiz-options {
+        display: grid;
+        gap: 8px;
+      }
+      .quiz-option {
+        font-family: "Inter", sans-serif;
+        font-size: 0.88rem;
+        font-weight: 700;
+        text-align: left;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        padding: 12px 14px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      .quiz-option:hover {
+        background: rgba(96, 165, 250, 0.2);
+        border-color: #60a5fa;
+        transform: translateY(-1px);
+      }
+      .quiz-option.correct {
+        background: rgba(52, 211, 153, 0.25);
+        border-color: #34d399;
+      }
+      .quiz-option.wrong {
+        background: rgba(239, 68, 68, 0.25);
+        border-color: #ef4444;
+        animation: shake 0.4s ease;
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-6px);
+        }
+        75% {
+          transform: translateX(6px);
+        }
+      }
+      .quiz-close {
+        margin-top: 16px;
+        width: 100%;
+        font-family: "Inter", sans-serif;
+        font-size: 0.85rem;
+        font-weight: 800;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #fff;
+        border-radius: 10px;
+        padding: 10px;
+        cursor: pointer;
+      }
+      .quiz-close:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+      /* ===== ЭТАП 5: ЛАБИРИНТ ===== */
+      #sceneMaze {
+        background: #000;
+        width: 100%;
+        height: 100%;
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        margin: 0;
+      }
+      #mazeCanvas {
+        display: block;
+        cursor: none;
+        width: 100%;
+        height: 100%;
+      }
+      .maze-controls {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        font-family: var(--font-display);
+        color: #93a3c4;
+        background: rgba(10, 20, 36, 0.8);
+        backdrop-filter: blur(10px);
+        padding: 20px 30px;
+        border-radius: 12px;
+        border: 1px solid rgba(124, 147, 216, 0.3);
+        z-index: 10;
+      }
+      .maze-controls h2 {
+        font-size: 1.2rem;
+        margin-bottom: 0.8rem;
+        color: #eef1f8;
+      }
+      .maze-info {
+        display: flex;
+        gap: 2rem;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+      }
+      .maze-stat {
+        background: rgba(124, 147, 216, 0.1);
+        padding: 0.8rem 1.5rem;
+        border-radius: 8px;
+        border: 1px solid rgba(124, 147, 216, 0.3);
+      }
+      .maze-stat-label {
+        font-size: 0.75rem;
+        color: #93a3c4;
+        margin-bottom: 0.3rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .maze-stat-value {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #7c93d8;
+      }
+      @media (max-width: 640px) {
+        .maze-controls {
+          top: 10px;
+          left: 10px;
+          padding: 15px 20px;
+        }
+        .maze-controls h2 {
+          font-size: 1rem;
+        }
+        .maze-info {
+          gap: 1rem;
+        }
+        .maze-stat {
+          padding: 0.6rem 1rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <audio id="musicCat" preload="auto" loop></audio>
+    <audio id="musicParticles" preload="auto" loop></audio>
+    <audio id="musicMaze" preload="auto" loop></audio>
+    <!-- ЭТАП 1 -->
+    <div id="sceneCat" class="scene-layer active">
+      <div class="sky" id="sky"></div>
+      <div class="intro-ui" id="introUI">
+        <p class="hint">Подготовим твои глазики к просмотру</p>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+      </div>
+      <div class="cat" id="cat">
+        <div class="tail"></div>
+        <div class="body"><div class="belly"></div></div>
+        <div class="head">
+          <div class="ear l"></div>
+          <div class="ear r"></div>
+          <div class="cheek l"></div>
+          <div class="cheek r"></div>
+          <div class="eye l"></div>
+          <div class="eye r"></div>
+          <div class="nose"></div>
+        </div>
+        <div class="paw l"></div>
+        <div class="paw r"></div>
+        <div class="zzz">z z z</div>
+      </div>
+    </div>
+    <!-- ЭТАП 2 -->
+    <div id="sceneParticles" class="scene-layer">
+      <div id="particlesContainer"></div>
+    </div>
+    <!-- ЭТАП 3 -->
+    <!-- ЭТАП 4 -->
+    <div id="sceneQuest" class="scene-layer">
+      <div class="quest-wrap">
+        <label class="folder-card" for="folderOpen">
+          <input type="checkbox" id="folderOpen" class="folder-toggle" />
+          <div class="hint-wrapper">
+            <span class="hint-text">открой меня</span>
+            <svg class="hint-arrow" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 4v12M12 16l-4-4M12 16l4-4"
+                stroke="#60a5fa"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <div class="folder-container">
+            <div class="folder-back"></div>
+            <button class="file file-1" type="button" data-q="0">
+              <div class="shine"></div>
+              <div class="file-text">Вопрос 1<br />Аура убийцы</div>
+              <span class="file-tag">DBD</span>
+            </button>
+            <button class="file file-2" type="button" data-q="1">
+              <div class="shine"></div>
+              <div class="file-text">Вопрос 2<br />Телепорт</div>
+              <span class="file-tag">DBD</span>
+            </button>
+            <button class="file file-3" type="button" data-q="2">
+              <div class="shine"></div>
+              <div class="file-text">Вопрос 3<br />Рывок</div>
+              <span class="file-tag">DBD</span>
+            </button>
+            <button class="file file-4" type="button" data-q="3">
+              <div class="shine"></div>
+              <div class="file-text">Вопрос 4<br />Статус</div>
+              <span class="file-tag">DBD</span>
+            </button>
+            <button class="file file-5" type="button" data-q="4">
+              <div class="shine"></div>
+              <div class="file-text">Вопрос 5<br />С пола</div>
+              <span class="file-tag">DBD</span>
+            </button>
+            <button class="file file-1" type="button" data-q="5">
+              <div class="shine"></div>
+              <div class="file-text">Вопрос 6<br />Легаси</div>
+              <span class="file-tag">DBD</span>
+            </button>
+            <button class="file file-2" type="button" data-q="6">
+              <div class="shine"></div>
+              <div class="file-text">Вопрос 7<br />Маньяки</div>
+              <span class="file-tag">DBD</span>
+            </button>
+            <button class="file file-3" type="button" data-q="7">
+              <div class="shine"></div>
+              <div class="file-text">Вопрос 8<br />Спринт</div>
+              <span class="file-tag">DBD</span>
+            </button>
+            <button class="file file-4" type="button" data-q="8">
+              <div class="shine"></div>
+              <div class="file-text">Вопрос 9<br />Фонарик</div>
+              <span class="file-tag">DBD</span>
+            </button>
+            <button class="file file-5" type="button" data-q="9">
+              <div class="shine"></div>
+              <div class="file-text">Вопрос 10<br />Заполнение</div>
+              <span class="file-tag">DBD</span>
+            </button>
+            <button class="file file-1" type="button" data-q="10">
+              <div class="shine"></div>
+              <div class="file-text">Вопрос 11<br />Радиус</div>
+              <span class="file-tag">DBD</span>
+            </button>
+            <button class="file file-2" type="button" data-q="11">
+              <div class="shine"></div>
+              <div class="file-text">Вопрос 12<br />Повешение</div>
+              <span class="file-tag">DBD</span>
+            </button>
+            <button class="file file-3" type="button" data-q="12">
+              <div class="shine"></div>
+              <div class="file-text">Вопрос 13<br />Тотем</div>
+              <span class="file-tag">DBD</span>
+            </button>
+            <button class="file file-4" type="button" data-q="13">
+              <div class="shine"></div>
+              <div class="file-text">Вопрос 14<br />Генератор</div>
+              <span class="file-tag">DBD</span>
+            </button>
+            <div class="counter">
+              <span class="status-dot"></span>
+              <span class="counter-label">готово</span>
+              <span class="counter-number" id="quizCounter">0/14</span>
+            </div>
+            <div class="folder-search">
+              <svg
+                class="search-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                width="12"
+                height="12"
+              >
+                <circle cx="11" cy="11" r="7" stroke="#fff" stroke-width="2" />
+                <path
+                  d="M16 16l4 4"
+                  stroke="#fff"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <div class="folder-front-wrapper">
+              <div class="folder-front"><div class="folder-label"></div></div>
+            </div>
+          </div>
+        </label>
+      </div>
+    </div>
+    <!-- ЭТАП 5: ЛАБИРИНТ -->
+    <div id="sceneMaze" class="scene-layer">
+      <canvas id="mazeCanvas"></canvas>
+    </div>
+    <div class="maze-controls" id="mazeControls">
+      <div class="maze-info">
+        <div class="maze-stat">
+          <div class="maze-stat-label">Время</div>
+          <div class="maze-stat-value" id="mazeTimer">0:00</div>
+        </div>
+        <div class="maze-stat">
+          <div class="maze-stat-label">Попыток</div>
+          <div class="maze-stat-value" id="mazeAttempts">1</div>
+        </div>
+      </div>
+    </div>
+    <div class="quiz-modal" id="quizModal">
+      <div class="quiz-card">
+        <div class="quiz-num" id="quizNum">Вопрос 1</div>
+        <div class="quiz-question" id="quizQuestion"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <button class="quiz-close" type="button" id="quizClose">Далее</button>
+      </div>
+    </div>
+    <script>
+      const CONFIG = {
+        name: "Друг",
+        introSeconds: 15,
+        music: {
+          cat: "",
+          particles: "",
+          maze: "",
+        },
+        phrases: ["Так глазки подготовили", "Теперь давай маленький квест"],
+        phraseIntervalMs: 5000,
+        quiz: [
+          {
+            question:
+              "Какой перк позволяет видеть ауру убийцы после того, как он ломает паллету/стену/генератор?",
+            options: [
+              { id: "A", text: "Железная воля" },
+              { id: "B", text: "Тревога" },
+              { id: "C", text: "Упорство" },
+              { id: "D", text: "Дежавю" },
+            ],
+            correct: "B",
+          },
+          {
+            question:
+              "Какой убийца первым получил способность телепортироваться по карте?",
+            options: [
+              { id: "A", text: "Призрак" },
+              { id: "B", text: "Хиллбилли" },
+              { id: "C", text: "Медсестра" },
+              { id: "D", text: "Дух" },
+            ],
+            correct: "C",
+          },
+          {
+            question:
+              "Какой перк позволяет сделать рывок вперёд после получения урона (старый эффект)?",
+            options: [
+              { id: "A", text: "Несокрушимый" },
+              { id: "B", text: "Крепкий орешек" },
+              { id: "C", text: "Решающий удар" },
+              { id: "D", text: "Быстрое лечение" },
+            ],
+            correct: "B",
+          },
+          {
+            question:
+              "Как называется статус-эффект, при котором выживший не видит ауры объектов?",
+            options: [
+              { id: "A", text: "Ослепление" },
+              { id: "B", text: "Истощение" },
+              { id: "C", text: "Искривление" },
+              { id: "D", text: "Безмолвие" },
+            ],
+            correct: "A",
+          },
+          {
+            question: "Какой перк позволяет встать с земли один раз за матч?",
+            options: [
+              { id: "A", text: "Самопожертвование" },
+              { id: "B", text: "Несокрушимый" },
+              { id: "C", text: "Железная воля" },
+              { id: "D", text: "Быстрое восстановление" },
+            ],
+            correct: "B",
+          },
+          {
+            question: "Что такое легаси?",
+            options: [
+              { id: "A", text: "Читы на скорость персонажа" },
+              { id: "B", text: "Эксклюзивный престиж" },
+              { id: "C", text: "Сброс прогреса в игре" },
+              { id: "D", text: "Фамилия разработчика" },
+            ],
+            correct: "B",
+          },
+          {
+            question: "Кто из этих маньяков лицензированный?",
+            options: [
+              { id: "A", text: "Нету таких" },
+              { id: "B", text: "Ведьма маньяк" },
+              { id: "C", text: "Кошмар, тень" },
+              { id: "D", text: "Доктор, призрак" },
+            ],
+            correct: "C",
+          },
+          {
+            question:
+              "Базовый бег — 4.0 м/с. «Спринт» дает +150% скорости. Какова скорость в м/с?",
+            options: [
+              { id: "A", text: "6.0" },
+              { id: "B", text: "7.0" },
+              { id: "C", text: "10.0" },
+              { id: "D", text: "5.5" },
+            ],
+            correct: "A",
+          },
+          {
+            question:
+              "Сколько секунд нужно светить желтым фонариком без аддонов для полного ослепления?",
+            options: [
+              { id: "A", text: "1.0" },
+              { id: "B", text: "1.5" },
+              { id: "C", text: "2.0" },
+              { id: "D", text: "2.5" },
+            ],
+            correct: "B",
+          },
+          {
+            question:
+              "До скольки процентов максимум выживший может сам заполниться на земле без перков?",
+            options: [
+              { id: "A", text: "50%" },
+              { id: "B", text: "70%" },
+              { id: "C", text: "85%" },
+              { id: "D", text: "95%" },
+            ],
+            correct: "D",
+          },
+          {
+            question:
+              "Какой базовый радиус террора в метрах у Траппера или Хиллбилли?",
+            options: [
+              { id: "A", text: "24" },
+              { id: "B", text: "28" },
+              { id: "C", text: "32" },
+              { id: "D", text: "36" },
+            ],
+            correct: "C",
+          },
+          {
+            question: "Сколько секунд длится одна стадия повешения без перков?",
+            options: [
+              { id: "A", text: "45" },
+              { id: "B", text: "60" },
+              { id: "C", text: "75" },
+              { id: "D", text: "90" },
+            ],
+            correct: "B",
+          },
+          {
+            question: "Сколько секунд очищается обычный (не проклятый) тотем?",
+            options: [
+              { id: "A", text: "14" },
+              { id: "B", text: "16" },
+              { id: "C", text: "20" },
+              { id: "D", text: "24" },
+            ],
+            correct: "A",
+          },
+          {
+            question:
+              "Сколько секунд чинится генератор в одиночку без баффов и скиллчеков?",
+            options: [
+              { id: "A", text: "80" },
+              { id: "B", text: "85" },
+              { id: "C", text: "90" },
+              { id: "D", text: "100" },
+            ],
+            correct: "C",
+          },
+        ],
+      };
+      const scenes = {
+        cat: document.getElementById("sceneCat"),
+        particles: document.getElementById("sceneParticles"),
+        quest: document.getElementById("sceneQuest"),
+        maze: document.getElementById("sceneMaze"),
+      };
+      const audios = {
+        cat: document.getElementById("musicCat"),
+        particles: document.getElementById("musicParticles"),
+        maze: document.getElementById("musicMaze"),
+      };
+      function setupAudio(el, src) {
+        if (src) el.src = src;
+      }
+      setupAudio(audios.cat, CONFIG.music.cat);
+      setupAudio(audios.particles, CONFIG.music.particles);
+      setupAudio(audios.maze, CONFIG.music.maze);
+      function fadeAudio(from, to, duration = 1200) {
+        if (from && !from.paused) {
+          gsap.to(from, {
+            volume: 0,
+            duration: duration / 1000,
+            onComplete() {
+              from.pause();
+              from.currentTime = 0;
+            },
+          });
+        }
+        if (to && to.src) {
+          to.volume = 0;
+          to.play().catch(() => {});
+          gsap.to(to, { volume: 1, duration: duration / 1000 });
+        }
+      }
+      function showScene(name) {
+        Object.values(scenes).forEach((s) => s.classList.remove("active"));
+        scenes[name].classList.add("active");
+      }
+      /* ЭТАП 1 */
+      (function initCat() {
+        const sky = document.getElementById("sky");
+        for (let i = 0; i < 70; i++) {
+          const s = document.createElement("div");
+          s.className = "star-dot";
+          s.style.left = Math.random() * 100 + "%";
+          s.style.top = Math.random() * 100 + "%";
+          const size = Math.random() * 2 + 1;
+          s.style.width = s.style.height = size + "px";
+          s.style.animationDelay = Math.random() * 4 + "s";
+          sky.appendChild(s);
+        }
+        const spots = [
+          { x: 12, y: 16 },
+          { x: 86, y: 14 },
+          { x: 16, y: 78 },
+          { x: 84, y: 76 },
+          { x: 50, y: 18 },
+          { x: 50, y: 82 },
+          { x: 22, y: 48 },
+          { x: 78, y: 48 },
+        ];
+        const cat = document.getElementById("cat");
+        const introUI = document.getElementById("introUI");
+        const progressBar = document.getElementById("progressBar");
+        let lastIndex = -1,
+          jumpTimer,
+          blinkTimer;
+        function randomSpot() {
+          let idx;
+          do {
+            idx = Math.floor(Math.random() * spots.length);
+          } while (idx === lastIndex);
+          lastIndex = idx;
+          return spots[idx];
+        }
+        function jumpOnce() {
+          const spot = randomSpot();
+          cat.style.left = spot.x + "%";
+          cat.style.top = spot.y + "%";
+          cat.classList.remove("jump");
+          void cat.offsetWidth;
+          cat.classList.add("jump");
+        }
+        function blinkOnce() {
+          cat.classList.add("blink");
+          setTimeout(() => cat.classList.remove("blink"), 160);
+        }
+        function startCat() {
+          cat.classList.remove("sleeping");
+          introUI.style.opacity = "1";
+          cat.style.left = "50%";
+          cat.style.top = "50%";
+          progressBar.style.transition = "none";
+          progressBar.style.width = "0%";
+          void progressBar.offsetWidth;
+          progressBar.style.transition = `width ${CONFIG.introSeconds}s linear`;
+          progressBar.style.width = "100%";
+          fadeAudio(null, audios.cat);
+          setTimeout(jumpOnce, 300);
+          jumpTimer = setInterval(jumpOnce, 1450);
+          blinkTimer = setInterval(blinkOnce, 2200);
+          setTimeout(endCat, CONFIG.introSeconds * 1000);
+        }
+        function endCat() {
+          clearInterval(jumpTimer);
+          clearInterval(blinkTimer);
+          introUI.style.opacity = "0";
+          cat.style.left = "50%";
+          cat.style.top = "54%";
+          cat.classList.add("sleeping");
+          setTimeout(() => {
+            fadeAudio(audios.cat, audios.particles);
+            showScene("particles");
+            startParticles();
+          }, 900);
+        }
+        window.addEventListener("load", () => setTimeout(startCat, 500));
+      })();
+      /* ЭТАП 2 */
+      let scene3d,
+        camera3d,
+        renderer3d,
+        particles3d,
+        phraseIndex = 0,
+        phraseTimer = null;
+      const count = 12000;
+      let currentState = "sphere";
+      function wrapText(ctx, text, maxWidth) {
+        const words = text.split(" ");
+        const lines = [];
+        let line = "";
+        for (const word of words) {
+          const test = line ? line + " " + word : word;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = word;
+          } else line = test;
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+      function normalizeTextPoints(points, maxW, maxH) {
+        if (!points.length) return points;
+        let minX = Infinity,
+          maxX = -Infinity,
+          minY = Infinity,
+          maxY = -Infinity;
+        points.forEach((p) => {
+          minX = Math.min(minX, p.x);
+          maxX = Math.max(maxX, p.x);
+          minY = Math.min(minY, p.y);
+          maxY = Math.max(maxY, p.y);
+        });
+        const w = maxX - minX || 1,
+          h = maxY - minY || 1;
+        const scale = Math.min(maxW / w, maxH / h) * 0.92;
+        const cx = (minX + maxX) / 2,
+          cy = (minY + maxY) / 2;
+        return points.map((p) => ({
+          x: (p.x - cx) * scale,
+          y: (p.y - cy) * scale,
+        }));
+      }
+      function createTextPoints(text) {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+        const maxCanvasWidth = 1100,
+          maxCanvasHeight = 500,
+          lineHeight = 1.25;
+        let fontSize = 56;
+        while (fontSize >= 22) {
+          ctx.font = `700 ${fontSize}px Arial,sans-serif`;
+          const lines = wrapText(ctx, text, maxCanvasWidth - 40);
+          const textWidth = Math.max(
+            ...lines.map((l) => ctx.measureText(l).width),
+            0,
+          );
+          const textHeight = lines.length * fontSize * lineHeight;
+          if (
+            textWidth <= maxCanvasWidth - 40 &&
+            textHeight <= maxCanvasHeight - 40
+          )
+            break;
+          fontSize -= 2;
+        }
+        ctx.font = `700 ${fontSize}px Arial,sans-serif`;
+        const lines = wrapText(ctx, text, maxCanvasWidth - 40);
+        const textWidth = Math.max(
+          ...lines.map((l) => ctx.measureText(l).width),
+          0,
+        );
+        const textHeight = lines.length * fontSize * lineHeight;
+        canvas.width = Math.ceil(textWidth + 40);
+        canvas.height = Math.ceil(textHeight + 40);
+        ctx.fillStyle = "#fff";
+        ctx.font = `700 ${fontSize}px Arial,sans-serif`;
+        ctx.textBaseline = "top";
+        ctx.textAlign = "center";
+        const startY = (canvas.height - textHeight) / 2;
+        lines.forEach((line, i) =>
+          ctx.fillText(
+            line,
+            canvas.width / 2,
+            startY + i * fontSize * lineHeight,
+          ),
+        );
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        const points = [];
+        const step = fontSize > 40 ? 2 : 1;
+        for (let y = 0; y < canvas.height; y += step) {
+          for (let x = 0; x < canvas.width; x += step) {
+            const i = (y * canvas.width + x) * 4;
+            if (data[i] > 120)
+              points.push({
+                x: (x - canvas.width / 2) / (fontSize / 10),
+                y: -(y - canvas.height / 2) / (fontSize / 10),
+              });
+          }
+        }
+        return normalizeTextPoints(points, 18, 7);
+      }
+      function startParticles() {
+        if (!renderer3d) initParticles();
+        phraseIndex = 0;
+        morphToText(CONFIG.phrases[0]);
+        phraseTimer = setInterval(() => {
+          phraseIndex++;
+          if (phraseIndex < CONFIG.phrases.length)
+            morphToText(CONFIG.phrases[phraseIndex]);
+          else {
+            clearInterval(phraseTimer);
+            setTimeout(() => {
+              showScene("quest");
+            }, CONFIG.phraseIntervalMs);
+          }
+        }, CONFIG.phraseIntervalMs);
+      }
+      function initParticles() {
+        scene3d = new THREE.Scene();
+        camera3d = new THREE.PerspectiveCamera(
+          75,
+          innerWidth / innerHeight,
+          0.1,
+          1000,
+        );
+        renderer3d = new THREE.WebGLRenderer({ antialias: true });
+        renderer3d.setSize(innerWidth, innerHeight);
+        renderer3d.setClearColor(0x000000);
+        document
+          .getElementById("particlesContainer")
+          .appendChild(renderer3d.domElement);
+        camera3d.position.z = 25;
+        createParticles3d();
+        animateParticles();
+        window.addEventListener("resize", () => {
+          camera3d.aspect = innerWidth / innerHeight;
+          camera3d.updateProjectionMatrix();
+          renderer3d.setSize(innerWidth, innerHeight);
+        });
+      }
+      function sphericalDistribution(i, n) {
+        const phi = Math.acos(-1 + (2 * i) / n),
+          theta = Math.sqrt(n * Math.PI) * phi;
+        return {
+          x: 8 * Math.cos(theta) * Math.sin(phi),
+          y: 8 * Math.sin(theta) * Math.sin(phi),
+          z: 8 * Math.cos(phi),
+        };
+      }
+      function createParticles3d() {
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(count * 3),
+          colors = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+          const p = sphericalDistribution(i, count);
+          positions[i * 3] = p.x + (Math.random() - 0.5) * 0.5;
+          positions[i * 3 + 1] = p.y + (Math.random() - 0.5) * 0.5;
+          positions[i * 3 + 2] = p.z + (Math.random() - 0.5) * 0.5;
+          const depth = Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z) / 8;
+          const c = new THREE.Color().setHSL(
+            0.5 + depth * 0.2,
+            0.7,
+            0.4 + depth * 0.3,
+          );
+          colors[i * 3] = c.r;
+          colors[i * 3 + 1] = c.g;
+          colors[i * 3 + 2] = c.b;
+        }
+        geometry.setAttribute(
+          "position",
+          new THREE.BufferAttribute(positions, 3),
+        );
+        geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+        particles3d = new THREE.Points(
+          geometry,
+          new THREE.PointsMaterial({
+            size: 0.07,
+            vertexColors: true,
+            blending: THREE.AdditiveBlending,
+            transparent: true,
+            opacity: 0.85,
+            sizeAttenuation: true,
+          }),
+        );
+        scene3d.add(particles3d);
+      }
+      function morphToText(text) {
+        currentState = "text";
+        const textPoints = createTextPoints(text);
+        const positions = particles3d.geometry.attributes.position.array;
+        const target = new Float32Array(count * 3);
+        gsap.to(particles3d.rotation, { x: 0, y: 0, z: 0, duration: 0.5 });
+        for (let i = 0; i < count; i++) {
+          if (i < textPoints.length) {
+            target[i * 3] = textPoints[i].x;
+            target[i * 3 + 1] = textPoints[i].y;
+            target[i * 3 + 2] = 0;
+          } else {
+            const a = Math.random() * Math.PI * 2,
+              r = Math.random() * 22 + 12;
+            target[i * 3] = Math.cos(a) * r;
+            target[i * 3 + 1] = Math.sin(a) * r;
+            target[i * 3 + 2] = (Math.random() - 0.5) * 10;
+          }
+        }
+        for (let i = 0; i < positions.length; i += 3) {
+          gsap.to(particles3d.geometry.attributes.position.array, {
+            [i]: target[i],
+            [i + 1]: target[i + 1],
+            [i + 2]: target[i + 2],
+            duration: 1.8,
+            ease: "power2.inOut",
+            onUpdate() {
+              particles3d.geometry.attributes.position.needsUpdate = true;
+            },
+          });
+        }
+      }
+      function animateParticles() {
+        requestAnimationFrame(animateParticles);
+        if (currentState === "sphere") particles3d.rotation.y += 0.002;
+        renderer3d.render(scene3d, camera3d);
+      }
+      /* ЭТАП 3 */
+      /* Старая сцена удалена */
+      /* ЭТАП 4 */
+      const quizModal = document.getElementById("quizModal");
+      const quizQuestion = document.getElementById("quizQuestion");
+      const quizOptions = document.getElementById("quizOptions");
+      const quizNum = document.getElementById("quizNum");
+      const quizCounter = document.getElementById("quizCounter");
+      const quizClose = document.getElementById("quizClose");
+      const folderOpen = document.getElementById("folderOpen");
+      const quizAnswers = new Array(14).fill(null);
+      let currentQuizIndex = null;
+      let allAnswersSubmitted = false;
+      const quizDone = new Set();
+      function updateQuizCounter() {
+        quizCounter.textContent = `${quizDone.size}/${CONFIG.quiz.length}`;
+      }
+      function updateFileVisibility() {
+        document.querySelectorAll(".file").forEach((file) => {
+          const idx = Number(file.dataset.q);
+          const isAnswered = quizAnswers[idx] !== null;
+          if (idx === quizDone.size) {
+            file.classList.remove("hidden", "disabled");
+            file.classList.add("active");
+          } else if (isAnswered) {
+            file.classList.remove("hidden");
+            file.classList.add("done", "disabled");
+          } else {
+            file.classList.add("hidden");
+          }
+        });
+      }
+      function openQuiz(index) {
+        if (!folderOpen.checked) return;
+        if (allAnswersSubmitted) return;
+        if (index !== quizDone.size) return;
+        currentQuizIndex = index;
+        const q = CONFIG.quiz[index];
+        quizNum.textContent = `Вопрос ${index + 1}`;
+        quizQuestion.textContent = q.question;
+        quizOptions.innerHTML = "";
+        const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+        shuffledOptions.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-option";
+          btn.textContent = `${opt.id}) ${opt.text}`;
+          btn.addEventListener("click", () =>
+            checkAnswer(btn, opt.id, q.correct),
+          );
+          quizOptions.appendChild(btn);
+        });
+        quizClose.textContent = "Далее";
+        quizModal.classList.add("show");
+      }
+      function checkAnswer(btn, chosen, correct) {
+        const allBtns = quizOptions.querySelectorAll(".quiz-option");
+        allBtns.forEach((b) => (b.disabled = true));
+        if (chosen === correct) {
+          btn.classList.add("correct");
+        } else {
+          btn.classList.add("wrong");
+          allBtns.forEach((b) => {
+            if (b.textContent.startsWith(correct)) {
+              b.classList.add("correct");
+            }
+          });
+        }
+        quizAnswers[currentQuizIndex] = chosen === correct;
+        quizDone.add(currentQuizIndex);
+        document
+          .querySelector(`.file[data-q="${currentQuizIndex}"]`)
+          .classList.add("done");
+        updateQuizCounter();
+        updateFileVisibility();
+        quizClose.textContent = "Далее";
+        quizClose.disabled = false;
+      }
+      function nextQuestion() {
+        closeQuiz();
+        currentQuizIndex = null;
+        if (quizDone.size < CONFIG.quiz.length) {
+          setTimeout(() => {
+            openQuiz(quizDone.size);
+          }, 300);
+        } else {
+          showSummary();
+        }
+      }
+      function showSummary() {
+        allAnswersSubmitted = true;
+        const score = quizAnswers.filter((answer) => answer === true).length;
+        quizNum.textContent = "Результат";
+        quizQuestion.textContent =
+          "Не знаю как ты ответил но все равно молодец";
+        quizOptions.innerHTML = "";
+        CONFIG.quiz.forEach((q, idx) => {
+          const isRight = quizAnswers[idx];
+          const item = document.createElement("div");
+          item.className = `quiz-option ${isRight ? "correct" : "wrong"}`;
+          item.textContent = `Вопрос ${idx + 1}: ${isRight ? "Верно" : "Неверно"}`;
+          quizOptions.appendChild(item);
+        });
+        quizClose.textContent = "Давай теперь еще и в лабиринте походишь";
+        quizModal.classList.add("show");
+      }
+      function closeQuiz() {
+        quizModal.classList.remove("show");
+      }
+      document.querySelectorAll(".file").forEach((file) => {
+        file.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openQuiz(Number(file.dataset.q));
+        });
+      });
+      quizClose.addEventListener("click", () => {
+        if (allAnswersSubmitted) {
+          closeQuiz();
+          fadeAudio(null, audios.maze);
+          showScene("maze");
+          initMaze();
+        } else {
+          nextQuestion();
+        }
+      });
+      quizModal.addEventListener("click", (e) => {
+        if (e.target === quizModal) closeQuiz();
+      });
+      updateFileVisibility();
+      updateQuizCounter();
+      /* ЭТАП 5: ЛАБИРИНТ */
+      const canvas = document.getElementById("mazeCanvas");
+      const ctx = canvas.getContext("2d");
+
+      // Resize canvas to fill screen
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resizeCanvas();
+
+      const COLORS = {
+        wall: "#265D85",
+        path: "#0a1424",
+        player: "#7c93d8",
+        playerStroke: "#ddf1fa",
+        exit: "#34d399",
+        exitStroke: "#10b981",
+        monster: "#ff8fb1",
+        monsterStroke: "#fff4f0",
+        pellet: "#ffd166",
+        pelletGlow: "#ff9f1c",
+        grid: "rgba(255,255,255,0.06)",
+      };
+      const CELL_SIZE = 32;
+      const PLAYER_SIZE = 16;
+      const PLAYER_BASE_SPEED = 190;
+      const PLAYER_BOOST_SPEED = 300;
+      const MONSTER_SIZE = 18;
+      const MONSTER_SPEED = 130;
+      const BOOST_DURATION = 2000;
+
+      let MAZE_ROWS = Math.floor(canvas.height / CELL_SIZE) | 0;
+      let MAZE_COLS = Math.floor(canvas.width / CELL_SIZE) | 0;
+
+      const player = {
+        x: CELL_SIZE + PLAYER_SIZE,
+        y: CELL_SIZE + PLAYER_SIZE,
+        width: PLAYER_SIZE,
+        height: PLAYER_SIZE,
+      };
+      const monsters = [
+        {
+          x: CELL_SIZE * 2,
+          y: CELL_SIZE * 2,
+          width: MONSTER_SIZE,
+          height: MONSTER_SIZE,
+          path: [],
+          pathIndex: 0,
+          recalcAt: 0,
+        },
+        {
+          x: CELL_SIZE * (MAZE_COLS - 3),
+          y: CELL_SIZE * (MAZE_ROWS - 3),
+          width: MONSTER_SIZE,
+          height: MONSTER_SIZE,
+          path: [],
+          pathIndex: 0,
+          recalcAt: 0,
+        },
+      ];
+      const exit = {
+        x: 0,
+        y: 0,
+        width: CELL_SIZE * 1.5,
+        height: CELL_SIZE * 1.5,
+        visible: false,
+      };
+      let mazeGameState = {
+        completed: false,
+        startTime: 0,
+        attempts: 1,
+        keysPressed: new Set(),
+        boostUntil: 0,
+        lastTimestamp: 0,
+        pelletsCollected: 0,
+        totalPellets: 0,
+        gameWon: false,
+      };
+      let maze = [];
+      let pellets = [];
+
+      function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+      }
+
+      function generateMaze(rows, cols) {
+        const grid = Array.from({ length: rows }, () => Array(cols).fill(1));
+        const visited = Array.from({ length: rows }, () =>
+          Array(cols).fill(false),
+        );
+        const stack = [[1, 1]];
+        visited[1][1] = true;
+        grid[1][1] = 0;
+
+        function carve(r, c) {
+          const dirs = shuffle([
+            [0, 2],
+            [2, 0],
+            [0, -2],
+            [-2, 0],
+          ]);
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (
+              nr > 0 &&
+              nr < rows - 1 &&
+              nc > 0 &&
+              nc < cols - 1 &&
+              !visited[nr][nc]
+            ) {
+              grid[r + dr / 2][c + dc / 2] = 0;
+              visited[nr][nc] = true;
+              grid[nr][nc] = 0;
+              stack.push([nr, nc]);
+              carve(nr, nc);
+            }
+          }
+        }
+
+        carve(1, 1);
+        grid[1][1] = 0;
+        grid[rows - 2][cols - 2] = 0;
+        return grid;
+      }
+
+      function isWalkable(row, col) {
+        return maze[row] && maze[row][col] === 0;
+      }
+
+      function findPath(start, goal) {
+        if (
+          !isWalkable(start.row, start.col) ||
+          !isWalkable(goal.row, goal.col)
+        ) {
+          return [];
+        }
+        const queue = [start];
+        const visited = new Set([`${start.row},${start.col}`]);
+        const prev = new Map();
+        const directions = [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ];
+
+        while (queue.length) {
+          const current = queue.shift();
+          if (current.row === goal.row && current.col === goal.col) {
+            const path = [];
+            let cursor = current;
+            while (cursor) {
+              path.push(cursor);
+              cursor = prev.get(`${cursor.row},${cursor.col}`) || null;
+            }
+            return path.reverse();
+          }
+          for (const [dr, dc] of directions) {
+            const nextRow = current.row + dr;
+            const nextCol = current.col + dc;
+            const key = `${nextRow},${nextCol}`;
+            if (isWalkable(nextRow, nextCol) && !visited.has(key)) {
+              visited.add(key);
+              prev.set(key, current);
+              queue.push({ row: nextRow, col: nextCol });
+            }
+          }
+        }
+        return [];
+      }
+
+      function placePellets() {
+        pellets = [];
+        for (let row = 1; row < maze.length - 1; row++) {
+          for (let col = 1; col < maze[0].length - 1; col++) {
+            if (maze[row][col] === 0) {
+              const isStart = row === 1 && col === 1;
+              const isExit =
+                row === maze.length - 2 && col === maze[0].length - 2;
+              if (!isStart && !isExit) {
+                pellets.push({
+                  x: col * CELL_SIZE + CELL_SIZE / 2,
+                  y: row * CELL_SIZE + CELL_SIZE / 2,
+                  radius: 4,
+                  collected: false,
+                });
+              }
+            }
+          }
+        }
+        mazeGameState.totalPellets = pellets.length;
+        mazeGameState.pelletsCollected = 0;
+      }
+
+      function spawnRandomExit() {
+        const candidates = [];
+        for (let row = 1; row < maze.length - 1; row++) {
+          for (let col = 1; col < maze[0].length - 1; col++) {
+            if (maze[row][col] === 0) {
+              const isStart = row === 1 && col === 1;
+              if (!isStart) candidates.push({ row, col });
+            }
+          }
+        }
+        if (candidates.length > 0) {
+          const randomCell =
+            candidates[Math.floor(Math.random() * candidates.length)];
+          exit.x = randomCell.col * CELL_SIZE + CELL_SIZE / 2 - exit.width / 2;
+          exit.y = randomCell.row * CELL_SIZE + CELL_SIZE / 2 - exit.height / 2;
+          exit.visible = true;
+        }
+      }
+
+      function resetMazeRound() {
+        mazeGameState.completed = false;
+        mazeGameState.startTime = Date.now();
+        mazeGameState.boostUntil = 0;
+        mazeGameState.lastTimestamp = 0;
+        mazeGameState.pelletsCollected = 0;
+        maze = generateMaze(MAZE_ROWS, MAZE_COLS);
+        placePellets();
+        player.x = CELL_SIZE + PLAYER_SIZE;
+        player.y = CELL_SIZE + PLAYER_SIZE;
+        monsters[0].x = CELL_SIZE * 2;
+        monsters[0].y = CELL_SIZE * 2;
+        monsters[0].path = [];
+        monsters[0].pathIndex = 0;
+        monsters[0].recalcAt = 0;
+        monsters[1].x = CELL_SIZE * (MAZE_COLS - 3);
+        monsters[1].y = CELL_SIZE * (MAZE_ROWS - 3);
+        monsters[1].path = [];
+        monsters[1].pathIndex = 0;
+        monsters[1].recalcAt = 0;
+        exit.visible = false;
+      }
+
+      function checkCollision(x, y, width, height) {
+        const padding = 2;
+        const halfW = width / 2;
+        const halfH = height / 2;
+        const left = Math.floor((x - halfW - padding) / CELL_SIZE);
+        const right = Math.floor((x + halfW + padding) / CELL_SIZE);
+        const top = Math.floor((y - halfH - padding) / CELL_SIZE);
+        const bottom = Math.floor((y + halfH + padding) / CELL_SIZE);
+        for (let row = top; row <= bottom; row++) {
+          for (let col = left; col <= right; col++) {
+            if (
+              row < 0 ||
+              row >= maze.length ||
+              col < 0 ||
+              col >= maze[0].length
+            ) {
+              return true;
+            }
+            if (maze[row][col] === 1) {
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function checkExit() {
+        if (!exit.visible) return false;
+        const halfW = player.width / 2;
+        const halfH = player.height / 2;
+        return (
+          player.x + halfW > exit.x &&
+          player.x - halfW < exit.x + exit.width &&
+          player.y + halfH > exit.y &&
+          player.y - halfH < exit.y + exit.height
+        );
+      }
+
+      function normalizeMazeKey(e) {
+        const key = e.key.toLowerCase();
+        switch (key) {
+          case "arrowup":
+          case "arrowdown":
+          case "arrowleft":
+          case "arrowright":
+            return key.replace("arrow", "");
+          case "ц":
+            return "w";
+          case "ы":
+            return "s";
+          case "ф":
+            return "a";
+          case "в":
+            return "d";
+          case "i":
+          case "ш":
+            return "w";
+          case "k":
+            return "s";
+          case "j":
+          case "о":
+            return "a";
+          case "l":
+          case "л":
+            return "d";
+          default:
+            break;
+        }
+        switch (e.code) {
+          case "KeyW":
+          case "KeyI":
+            return "w";
+          case "KeyS":
+          case "KeyK":
+            return "s";
+          case "KeyA":
+          case "KeyJ":
+            return "a";
+          case "KeyD":
+          case "KeyL":
+            return "d";
+          case "ArrowUp":
+            return "w";
+          case "ArrowDown":
+            return "s";
+          case "ArrowLeft":
+            return "a";
+          case "ArrowRight":
+            return "d";
+          default:
+            return key;
+        }
+      }
+
+      window.addEventListener("keydown", (e) => {
+        const key = normalizeMazeKey(e);
+        if (["w", "a", "s", "d"].includes(key)) {
+          mazeGameState.keysPressed.add(key);
+          e.preventDefault();
+        }
+      });
+      window.addEventListener("keyup", (e) => {
+        const key = normalizeMazeKey(e);
+        if (["w", "a", "s", "d"].includes(key)) {
+          mazeGameState.keysPressed.delete(key);
+          e.preventDefault();
+        }
+      });
+
+      function updatePlayerMaze(delta) {
+        let moveX = 0;
+        let moveY = 0;
+        if (mazeGameState.keysPressed.has("w")) moveY -= 1;
+        if (mazeGameState.keysPressed.has("s")) moveY += 1;
+        if (mazeGameState.keysPressed.has("a")) moveX -= 1;
+        if (mazeGameState.keysPressed.has("d")) moveX += 1;
+        const speed =
+          mazeGameState.boostUntil > performance.now()
+            ? PLAYER_BOOST_SPEED
+            : PLAYER_BASE_SPEED;
+        const step = speed * (delta / 1000);
+        if (moveX !== 0 || moveY !== 0) {
+          const newX = player.x + moveX * step;
+          if (!checkCollision(newX, player.y, player.width, player.height)) {
+            player.x = newX;
+          }
+          const newY = player.y + moveY * step;
+          if (!checkCollision(player.x, newY, player.width, player.height)) {
+            player.y = newY;
+          }
+        }
+
+        // Check pellet collection
+        pellets.forEach((pellet) => {
+          if (!pellet.collected) {
+            const dx = player.x - pellet.x;
+            const dy = player.y - pellet.y;
+            const hit =
+              Math.hypot(dx, dy) < player.width / 2 + pellet.radius + 2;
+            if (hit) {
+              pellet.collected = true;
+              mazeGameState.pelletsCollected += 1;
+
+              // Check if all pellets collected
+              if (
+                mazeGameState.pelletsCollected === mazeGameState.totalPellets
+              ) {
+                mazeGameState.gameWon = true;
+                mazeGameState.completed = true;
+              }
+            }
+          }
+        });
+      }
+
+      function updateMonsterMaze(delta) {
+        monsters.forEach((monster) => {
+          const now = performance.now();
+          if (now > monster.recalcAt) {
+            const startCell = {
+              row: Math.floor(monster.y / CELL_SIZE),
+              col: Math.floor(monster.x / CELL_SIZE),
+            };
+            const goalCell = {
+              row: Math.floor(player.y / CELL_SIZE),
+              col: Math.floor(player.x / CELL_SIZE),
+            };
+            const path = findPath(startCell, goalCell);
+            monster.path = path;
+            monster.pathIndex = 0;
+            monster.recalcAt = now + 180;
+          }
+          const path = monster.path;
+          if (path && path.length > 1 && monster.pathIndex < path.length - 1) {
+            const nextCell = path[monster.pathIndex + 1];
+            const targetX = nextCell.col * CELL_SIZE + CELL_SIZE / 2;
+            const targetY = nextCell.row * CELL_SIZE + CELL_SIZE / 2;
+            const dx = targetX - monster.x;
+            const dy = targetY - monster.y;
+            const distance = Math.hypot(dx, dy);
+            const step = Math.min(MONSTER_SPEED * (delta / 1000), distance);
+            if (distance > 0.01) {
+              monster.x += (dx / distance) * step;
+              monster.y += (dy / distance) * step;
+            }
+            if (distance <= step + 0.2) {
+              monster.pathIndex += 1;
+            }
+          }
+        });
+      }
+
+      function checkCaught() {
+        return monsters.some((monster) => {
+          const dx = player.x - monster.x;
+          const dy = player.y - monster.y;
+          return Math.hypot(dx, dy) < player.width / 2 + monster.width / 2 - 2;
+        });
+      }
+
+      function onCompleteMaze() {
+        const time = Math.floor((Date.now() - mazeGameState.startTime) / 1000);
+        const minutes = Math.floor(time / 60);
+        const seconds = time % 60;
+        console.log(
+          `Поздравляем! Время: ${minutes}:${seconds.toString().padStart(2, "0")} Попытка: ${mazeGameState.attempts}`,
+        );
+      }
+
+      function drawMaze() {
+        for (let row = 0; row < maze.length; row++) {
+          for (let col = 0; col < maze[0].length; col++) {
+            const x = col * CELL_SIZE;
+            const y = row * CELL_SIZE;
+            if (maze[row][col] === 1) {
+              ctx.fillStyle = COLORS.wall;
+              ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+            } else {
+              ctx.fillStyle = COLORS.grid;
+              ctx.fillRect(x + 2, y + 2, CELL_SIZE - 4, CELL_SIZE - 4);
+            }
+          }
+        }
+      }
+
+      function drawExit() {
+        if (!exit.visible) return;
+        ctx.fillStyle = COLORS.exit;
+        ctx.fillRect(exit.x, exit.y, exit.width, exit.height);
+        ctx.strokeStyle = COLORS.exitStroke;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(exit.x, exit.y, exit.width, exit.height);
+        const pulse = Math.sin(Date.now() / 300) * 0.5 + 1;
+        ctx.strokeStyle = `rgba(52, 211, 153, ${pulse * 0.3})`;
+        ctx.lineWidth = 5;
+        ctx.strokeRect(
+          exit.x - 10,
+          exit.y - 10,
+          exit.width + 20,
+          exit.height + 20,
+        );
+      }
+
+      function drawPellets() {
+        pellets.forEach((pellet) => {
+          if (!pellet.collected) {
+            ctx.beginPath();
+            ctx.fillStyle = COLORS.pellet;
+            ctx.arc(pellet.x, pellet.y, pellet.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.strokeStyle = COLORS.pelletGlow;
+            ctx.lineWidth = 1;
+            ctx.arc(pellet.x, pellet.y, pellet.radius + 1.5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        });
+      }
+
+      function drawPlayer() {
+        ctx.fillStyle = COLORS.player;
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.width / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = COLORS.playerStroke;
+        ctx.beginPath();
+        ctx.arc(player.x - 4, player.y - 4, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(player.x + 4, player.y - 4, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = COLORS.playerStroke;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.width / 2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      function drawMonsters() {
+        monsters.forEach((monster) => {
+          ctx.fillStyle = COLORS.monster;
+          ctx.beginPath();
+          ctx.arc(monster.x, monster.y, monster.width / 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(monster.x - 6, monster.y - 8);
+          ctx.lineTo(monster.x - 10, monster.y - 16);
+          ctx.lineTo(monster.x - 2, monster.y - 12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(monster.x + 6, monster.y - 8);
+          ctx.lineTo(monster.x + 10, monster.y - 16);
+          ctx.lineTo(monster.x + 2, monster.y - 12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = COLORS.monsterStroke;
+          ctx.beginPath();
+          ctx.arc(monster.x - 4, monster.y - 1, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(monster.x + 4, monster.y - 1, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = COLORS.monsterStroke;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(monster.x, monster.y, monster.width / 2, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+      }
+
+      function updateTimerMaze() {
+        if (!mazeGameState.completed && mazeGameState.startTime) {
+          const time = Math.floor(
+            (Date.now() - mazeGameState.startTime) / 1000,
+          );
+          const minutes = Math.floor(time / 60);
+          const seconds = time % 60;
+          document.getElementById("mazeTimer").textContent =
+            `${minutes}:${seconds.toString().padStart(2, "0")}`;
+        }
+      }
+
+      function updateAttemptsMaze() {
+        document.getElementById("mazeAttempts").textContent =
+          mazeGameState.attempts;
+      }
+
+      function drawGameTitle() {
+        if (mazeGameState.gameWon) return;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
+        ctx.font = "bold 28px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText("Собери все шарики", canvas.width / 2, canvas.height - 50);
+      }
+
+      function drawWinScreen() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#34d399";
+        ctx.font = "bold 72px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("Молодец выжил!", canvas.width / 2, canvas.height / 2);
+        const time = Math.floor((Date.now() - mazeGameState.startTime) / 1000);
+        const minutes = Math.floor(time / 60);
+        const seconds = time % 60;
+        ctx.fillStyle = "#7c93d8";
+        ctx.font = "32px Arial, sans-serif";
+        ctx.fillText(
+          `Время: ${minutes}:${seconds.toString().padStart(2, "0")}`,
+          canvas.width / 2,
+          canvas.height / 2 + 80,
+        );
+        ctx.fillText(
+          `Попыток: ${mazeGameState.attempts}`,
+          canvas.width / 2,
+          canvas.height / 2 + 130,
+        );
+      }
+
+      function initMaze() {
+        MAZE_ROWS = Math.floor(canvas.height / CELL_SIZE) | 0;
+        MAZE_COLS = Math.floor(canvas.width / CELL_SIZE) | 0;
+        mazeGameState.attempts = 1;
+        mazeGameState.startTime = Date.now();
+        mazeGameState.completed = false;
+        resetMazeRound();
+        updateAttemptsMaze();
+        gameLoopMaze();
+      }
+
+      function gameLoopMaze(timestamp) {
+        if (!mazeGameState.lastTimestamp) {
+          mazeGameState.lastTimestamp = timestamp;
+        }
+        const delta = timestamp - mazeGameState.lastTimestamp;
+        mazeGameState.lastTimestamp = timestamp;
+        ctx.fillStyle = COLORS.path;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        drawMaze();
+        drawPellets();
+        drawExit();
+        if (!mazeGameState.gameWon) {
+          updatePlayerMaze(delta);
+          updateMonsterMaze(delta);
+          drawPlayer();
+          drawMonsters();
+          drawGameTitle();
+          updateTimerMaze();
+          updateAttemptsMaze();
+          if (checkCaught()) {
+            mazeGameState.attempts += 1;
+            resetMazeRound();
+          }
+        } else {
+          drawWinScreen();
+        }
+        requestAnimationFrame(gameLoopMaze);
+      }
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        MAZE_ROWS = Math.floor(canvas.height / CELL_SIZE) | 0;
+        MAZE_COLS = Math.floor(canvas.width / CELL_SIZE) | 0;
+        resetMazeRound();
+      });
+    </script>
+  </body>
+</html>
